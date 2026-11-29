@@ -4,8 +4,9 @@ A Chrome extension that notices the words *you personally* misspell over
 and over, and turns them into a study list.
 
 Generic spellcheck underlines a mistake and forgets it. Spell Tracker
-remembers: when the same misspelling happens twice, it is saved — with
-the correct spelling — until you have mastered it.
+remembers: when the same misspelling happens twice, it becomes a
+candidate — with the correct spelling — and only the candidates you
+pick join your study list, until you have mastered them.
 
 Everything runs locally. No account, no network calls, no analytics.
 Password fields are never read.
@@ -14,8 +15,10 @@ Password fields are never read.
 
 - **Automatic tracking** — words are checked as you finish typing them,
   anywhere on the web.
-- **Repeat detection** — a word lands on your list after the second
-  misspelling; the toolbar badge counts your current repeats.
+- **Repeat detection** — a word becomes a candidate after the second
+  misspelling; the toolbar badge counts candidates waiting for a pick.
+- **Whitelist study list** — candidates sit in the popup until you add
+  the ones you want with "Add to study list"; nothing studies itself.
 - **Accurate suggestions** — corrections are ranked by real word
   frequency, and a built-in list of 200+ common misspellings takes
   precedence over the dictionary (some misspellings, like "alow", are

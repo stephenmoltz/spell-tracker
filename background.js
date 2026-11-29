@@ -165,9 +165,10 @@ async function readStore(keys) {
 }
 
 async function updateBadge(entries) {
-  const repeats = Object.values(entries)
-    .filter((entry) => entry.count >= REPEAT_THRESHOLD && !entry.mastered).length;
-  await chrome.action.setBadgeText({ text: repeats ? String(repeats) : '' });
+  // The badge counts candidates waiting for a pick, not study words.
+  const candidates = Object.values(entries)
+    .filter((entry) => entry.count >= REPEAT_THRESHOLD && !entry.mastered && !entry.inStudyList).length;
+  await chrome.action.setBadgeText({ text: candidates ? String(candidates) : '' });
   await chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
 }
 
@@ -186,6 +187,10 @@ function createEntry(word, suggestions = suggestionsFor(word)) {
     contexts: [],
     mastered: false,
     studyStreak: 0,
+    // Whitelist: auto-flagged words are candidates only. This flips to
+    // true only when Steve picks the word in the popup (or adds it
+    // manually by right-click, which goes straight to the study list).
+    inStudyList: false,
   };
 }
 
@@ -352,6 +357,7 @@ async function addWordAsMisspelling(word) {
     entries[word] = { ...createEntry(word), manual: true };
   }
   // A deliberate manual add goes straight onto the study list.
+  entries[word].inStudyList = true;
   entries[word].count = Math.max(entries[word].count + 1, REPEAT_THRESHOLD);
   entries[word].lastSeen = Date.now();
 
@@ -401,6 +407,28 @@ async function pruneStaleEntries() {
   }
 }
 
+/**
+ * One-time migration to the whitelist study list: entries collected
+ * before v1.3 joined the study list automatically, so they go back to
+ * candidates for Steve to re-pick. Manual adds and mastered words
+ * stay on the study list. Only entries with no inStudyList flag at
+ * all are touched, so picks made after the migration are kept.
+ */
+async function migrateToWhitelist() {
+  const { entries = {} } = await readStore(['entries']);
+  let changed = false;
+  for (const entry of Object.values(entries)) {
+    if (entry.inStudyList === undefined) {
+      entry.inStudyList = Boolean(entry.manual || entry.mastered);
+      changed = true;
+    }
+  }
+  if (changed) {
+    await chrome.storage.local.set({ entries });
+    await updateBadge(entries);
+  }
+}
+
 chrome.runtime.onInstalled.addListener(async () => {
   const { enabled } = await readStore(['enabled']);
   if (enabled === undefined) {
@@ -408,6 +436,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   }
   loadDictionary();
   setupContextMenus();
+  await migrateToWhitelist();
   pruneStaleEntries();
 });
 

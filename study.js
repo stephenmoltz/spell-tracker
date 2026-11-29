@@ -8,7 +8,6 @@
  * Three correct answers in a row mark the word as mastered.
  */
 
-const REPEAT_THRESHOLD = 2;
 const STREAK_TO_MASTER = 3;
 
 const cardElement = document.getElementById('card');
@@ -29,9 +28,12 @@ function writeEntries(entries) {
 /* ----------------------------- full list ----------------------------- */
 
 function renderTable(entries) {
-  const sorted = Object.values(entries).sort((a, b) => b.count - a.count);
+  // The study page shows only words Steve picked (plus mastered ones).
+  const sorted = Object.values(entries)
+    .filter((entry) => entry.inStudyList || entry.mastered)
+    .sort((a, b) => b.count - a.count);
   if (sorted.length === 0) {
-    tableElement.textContent = 'No words tracked yet.';
+    tableElement.textContent = 'No words on your study list yet. Add some from the candidates in the popup.';
     return;
   }
 
@@ -60,7 +62,7 @@ function renderTable(entries) {
 function studyableEntries(entries) {
   return Object.values(entries)
     .filter((entry) => !entry.mastered
-      && entry.count >= REPEAT_THRESHOLD
+      && entry.inStudyList
       && entry.suggestions
       && entry.suggestions[0]);
 }
@@ -80,7 +82,7 @@ function showNextCard() {
     done.className = 'misspelling';
     done.textContent = 'Done';
     const note = document.createElement('p');
-    note.textContent = 'Nothing left to study right now. New repeats will show up here automatically.';
+    note.textContent = 'Nothing left to study right now. Words you add from the candidates in the popup will show up here.';
     cardElement.append(done, note);
     return;
   }

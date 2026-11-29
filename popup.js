@@ -47,7 +47,7 @@ function emptyMessage(text) {
   return div;
 }
 
-function entryRow(entry) {
+function entryRow(entry, isCandidate = false) {
   const row = document.createElement('div');
   row.className = 'entry';
 
@@ -79,8 +79,11 @@ function entryRow(entry) {
     row.append(none);
   }
 
+  row.append(spacer);
+  if (isCandidate) {
+    row.append(createButton('Add to study list', () => addToStudyList(entry.word)));
+  }
   row.append(
-    spacer,
     createButton('Not a mistake', () => markAsCorrect(entry.word)),
     createButton('Ignore', () => ignoreWord(entry.word)),
     createButton('✕', () => deleteEntry(entry.word)),
@@ -107,22 +110,35 @@ async function render() {
   const active = Object.values(store.entries || {})
     .filter((entry) => !entry.mastered)
     .sort((a, b) => b.count - a.count || b.lastSeen - a.lastSeen);
-  const repeats = active.filter((entry) => entry.count >= REPEAT_THRESHOLD);
+  // Candidates are repeats Steve has not picked yet. Picked words
+  // leave this list — they are on the study list only, not in both.
+  const candidates = active.filter(
+    (entry) => entry.count >= REPEAT_THRESHOLD && !entry.inStudyList,
+  );
   const seenOnce = active.filter((entry) => entry.count < REPEAT_THRESHOLD);
 
   elements.repeatList.replaceChildren(
-    ...(repeats.length
-      ? repeats.map(entryRow)
-      : [emptyMessage('No repeats yet. Keep typing normally — words you misspell twice will land here.')]),
+    ...(candidates.length
+      ? candidates.map((entry) => entryRow(entry, true))
+      : [emptyMessage('No candidates yet. Keep typing normally — words you misspell twice will land here.')]),
   );
   elements.seenOnceList.replaceChildren(
     ...(seenOnce.length ? seenOnce.map(entryRow) : [emptyMessage('Nothing yet.')]),
   );
 
-  await chrome.action.setBadgeText({ text: repeats.length ? String(repeats.length) : '' });
+  await chrome.action.setBadgeText({ text: candidates.length ? String(candidates.length) : '' });
 }
 
 /* ------------------------------- actions ----------------------------- */
+
+/** Pick a candidate: it joins the study list right away, no confirm. */
+async function addToStudyList(word) {
+  const { entries = {} } = await readStore(['entries']);
+  if (!entries[word]) return;
+  entries[word].inStudyList = true;
+  await writeStore({ entries });
+  render();
+}
 
 /** The word is a name, slang, or technical term: never flag it again. */
 async function markAsCorrect(word) {

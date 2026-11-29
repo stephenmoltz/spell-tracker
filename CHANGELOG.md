@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.3.0 — 2026-11-28
+- Study list is now a whitelist:
+  - Words misspelled 2+ times become candidates in the popup instead
+    of joining the study list automatically.
+  - Each candidate has an "Add to study list" button that adds it
+    right away; picked words leave the candidate list.
+  - Existing auto-added study words were moved back to candidates
+    to re-pick (manual right-click adds and mastered words stay).
+  - Right-click manual adds still go straight to the study list.
+  - The toolbar badge now counts candidates waiting to be picked.
+  - Not a mistake / Ignore / delete on candidates are unchanged,
+    and seen-once words are unchanged in this release.
+
 ## v1.2.0 — 2026-11-28
 - Stricter detection, far fewer false positives:
   - Correctness is now judged against the dictionary **plus** the 10k
