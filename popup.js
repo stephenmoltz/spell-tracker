@@ -83,11 +83,9 @@ function entryRow(entry, isCandidate = false) {
   if (isCandidate) {
     row.append(createButton('Add to study list', () => addToStudyList(entry.word)));
   }
-  row.append(
-    createButton('Not a mistake', () => markAsCorrect(entry.word)),
-    createButton('Ignore', () => ignoreWord(entry.word)),
-    createButton('✕', () => deleteEntry(entry.word)),
-  );
+  // One dismissal action only: Ignore. It covers "not a mistake" and
+  // plain deletion — the word is removed and never flagged again.
+  row.append(createButton('Ignore', () => ignoreWord(entry.word)));
   return row;
 }
 
@@ -140,25 +138,11 @@ async function addToStudyList(word) {
   render();
 }
 
-/** The word is a name, slang, or technical term: never flag it again. */
-async function markAsCorrect(word) {
-  const { entries = {}, personal = [] } = await readStore(['entries', 'personal']);
-  delete entries[word];
-  await writeStore({ personal: [...new Set([...personal, word])], entries });
-  render();
-}
-
+/** Ignore a word: remove its entry and never flag it again. */
 async function ignoreWord(word) {
   const { entries = {}, ignored = [] } = await readStore(['entries', 'ignored']);
   delete entries[word];
   await writeStore({ ignored: [...new Set([...ignored, word])], entries });
-  render();
-}
-
-async function deleteEntry(word) {
-  const { entries = {} } = await readStore(['entries']);
-  delete entries[word];
-  await writeStore({ entries });
   render();
 }
 

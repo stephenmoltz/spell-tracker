@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.3.1 — 2026-11-29
+- Popup dismissal is one button now: "Not a mistake", "Ignore", and
+  the ✕ delete were merged into a single "Ignore" — the word is
+  removed and never flagged again. There is no delete-only option.
+
 ## v1.3.0 — 2026-11-28
 - Study list is now a whitelist:
   - Words misspelled 2+ times become candidates in the popup instead

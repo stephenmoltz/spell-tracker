@@ -81,7 +81,7 @@ known cases.
 ## Known limitations
 
 - Names, new slang, and rare technical terms may be flagged until you
-  mark them "Not a mistake" once; they are never flagged again after that.
+  Ignore them once; they are never flagged again after that.
 - Suggestions are the closest dictionary words, frequency-ranked —
   usually right, occasionally a best guess.
 - Words are checked when finished (space, punctuation, or leaving the
