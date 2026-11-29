@@ -1,0 +1,54 @@
+{
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Spell Tracker",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "all_frames": false,
+      "js": [
+        "content.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "description": "Privately tracks words you misspell repeatedly and saves them for later studying. Nothing leaves your computer.",
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "manifest_version": 3,
+  "name": "Spell Tracker \u2014 My Repeat Misspellings",
+  "options_page": "study.html",
+  "permissions": [
+    "contextMenus",
+    "notifications",
+    "storage"
+  ],
+  "version": "1.2.0",
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "resources": [
+        "words.txt"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

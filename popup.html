@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Spell Tracker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>My repeat misspellings</h1>
+  <p class="subtitle">Stored only on this computer. Words seen 2+ times show first.</p>
+
+  <label><input type="checkbox" id="enabled"> Tracking on</label>
+  <label><input type="checkbox" id="save-context"> Save a short example sentence (off by default)</label>
+
+  <div class="toolbar">
+    <button id="open-study" type="button">Study list</button>
+    <button id="export-csv" type="button">Export CSV</button>
+    <button id="clear-mastered" type="button">Clear mastered</button>
+  </div>
+
+  <div class="status" id="status">Loading status…</div>
+
+  <div class="test-row">
+    <input id="test-word" type="text" placeholder="Test a word, e.g. alow" autocomplete="off">
+    <button id="test-button" type="button">Test</button>
+  </div>
+  <div class="test-result" id="test-result"></div>
+
+  <p class="tip">Tip: you can also <strong>highlight any word</strong> on a page, right-click, and add it from the menu.</p>
+
+  <div id="repeat-list"></div>
+
+  <details open>
+    <summary>Seen once (one more time and it counts as a repeat)</summary>
+    <div id="seen-once-list"></div>
+  </details>
+
+  <script src="popup.js"></script>
+</body>
+</html>

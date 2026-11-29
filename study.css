@@ -1,0 +1,71 @@
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 640px;
+  margin: 24px auto;
+  padding: 0 16px;
+  color: #111;
+}
+
+button {
+  padding: 8px 14px;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  background: #fff;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+input {
+  font-size: 18px;
+  padding: 8px;
+  width: 280px;
+  text-align: center;
+}
+
+.card {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  margin: 16px 0;
+}
+
+.card .label {
+  color: #666;
+}
+
+.card .misspelling {
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.card .correction {
+  font-size: 24px;
+  color: #166534;
+  font-weight: 700;
+}
+
+.feedback {
+  min-height: 22px;
+  font-weight: 600;
+}
+
+.feedback.correct {
+  color: #166534;
+}
+
+.feedback.wrong {
+  color: #b91c1c;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border-bottom: 1px solid #eee;
+  padding: 6px;
+  text-align: left;
+}

@@ -1,0 +1,52 @@
+# Changelog
+
+## v1.2.0 — 2026-11-28
+- Stricter detection, far fewer false positives:
+  - Correctness is now judged against the dictionary **plus** the 10k
+    common-word list **plus** a new modern supplement
+    (`modern-words.txt`) — the old dictionary alone was missing 682 of
+    the 10k most common words, including "website", "blog", and "wifi".
+  - An unknown word is only flagged when a plausible correction
+    exists (a dictionary word 1–2 edits away). Names and technical
+    terms with no close neighbor are left alone.
+  - On update, previously collected entries that the new rules would
+    never flag are pruned automatically (manual adds and mastered
+    words are kept).
+  - Popup test box gained an "unknown word" verdict explaining this.
+- License changed from MIT to Beerware (Revision 42).
+- `tools/verify.js` now covers 24 cases, including the false-positive
+  set (website, wifi, smartphone, spellcheck, hyperliquid).
+
+## v1.1.1 — 2026-11-28
+- Code cleanup for public release; no behavior changes.
+- Every script rewritten with named constants, sectioned structure,
+  and documentation comments; inline styles split into `popup.css`
+  and `study.css`; DOM built with `textContent`/`createElement`
+  throughout (no `innerHTML` with tracked words).
+- Added `tools/verify.js` — dependency-free checks for the manifest,
+  file references, JavaScript syntax, and 14 spelling test cases.
+- Added MIT `LICENSE` and `.editorconfig`.
+- Data fix: "Wednesday" correction in `misspellings.csv` lowercased
+  for consistent matching.
+- README rewritten as a public project page.
+
+## v1.1.0 — 2026-11-28
+- Right-click context menu: highlight any word → "Add as a misspelling"
+  (goes straight onto the study list, with a confirmation notification),
+  or "…is correct — never flag it" for names/slang.
+- Fix: known common misspellings (214-word list) now override the
+  dictionary — v1.0 let "alow" through because it's an archaic word.
+- Fix: checker now looks at the word just finished, so clearing a text
+  box and retyping the same word still counts.
+- Popup: status line (words checked / flagged, last word checked),
+  "Test a word" box, and the seen-once list is open by default.
+- Extension icons added.
+
+## v1.0.0 — 2026-11-28
+- Initial release: tracks words misspelled 2+ times while typing on the
+  web, suggests the correct spelling, badge count of repeats.
+- Popup list with Not a mistake / Ignore / delete, CSV export.
+- Study page: reveal the correct spelling, type it, 3-in-a-row = mastered.
+- Fully offline and private: 370k-word dictionary + 10k common-word
+  ranking stored locally, never touches password fields, no data leaves
+  the computer.
