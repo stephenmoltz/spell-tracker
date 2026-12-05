@@ -8,8 +8,15 @@
 <body>
   <h1>Study list candidates</h1>
   <p class="subtitle">Stored only on this computer. Words you misspell 2+ times land here — add the ones you want to study.</p>
+  <p class="openness">This product is completely offline and open source. No tracking no anything. Enjoy! <a href="https://github.com/stephenmoltz/spell-tracker" id="github-link">View on GitHub</a></p>
 
-  <label><input type="checkbox" id="enabled"> Tracking on</label>
+  <label class="switch-row">
+    <span class="switch">
+      <input type="checkbox" id="enabled">
+      <span class="switch-slider"></span>
+    </span>
+    Tracking
+  </label>
   <label><input type="checkbox" id="save-context"> Save a short example sentence (off by default)</label>
 
   <div class="toolbar">
@@ -34,6 +41,15 @@
     <summary>Seen once (one more time and it counts as a repeat)</summary>
     <div id="seen-once-list"></div>
   </details>
+
+  <div class="donate-footer">
+    <button id="donate-button" type="button">Donate</button>
+    <div class="donate-panel" id="donate-panel" hidden>
+      <p class="donate-message" id="donate-message"></p>
+      <button id="donate-go" type="button">Donate via PayPal</button>
+      <p class="donate-note" id="donate-note" hidden>Donation link not set yet — see DONATE_URL at the top of popup.js.</p>
+    </div>
+  </div>
 
   <script src="popup.js"></script>
 </body>

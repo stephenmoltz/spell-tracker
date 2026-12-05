@@ -10,6 +10,13 @@
 
 const REPEAT_THRESHOLD = 2;
 
+/* ------------------------------ donate ------------------------------- */
+// The donation panel at the bottom of the popup shows DONATE_MESSAGE
+// and sends donors to DONATE_URL (a paypal.me link). To use your own
+// link, paste it between the quotes — that is the only edit needed.
+const DONATE_MESSAGE = 'Help me continue to make software that helps improve people\'s lives.';
+const DONATE_URL = 'https://paypal.me/StephenMoltz';
+
 const elements = {
   enabled: document.getElementById('enabled'),
   saveContext: document.getElementById('save-context'),
@@ -18,6 +25,10 @@ const elements = {
   seenOnceList: document.getElementById('seen-once-list'),
   testWord: document.getElementById('test-word'),
   testResult: document.getElementById('test-result'),
+  donatePanel: document.getElementById('donate-panel'),
+  donateMessage: document.getElementById('donate-message'),
+  donateGo: document.getElementById('donate-go'),
+  donateNote: document.getElementById('donate-note'),
 };
 
 /* ------------------------------ storage ------------------------------ */
@@ -64,19 +75,12 @@ function entryRow(entry, isCandidate = false) {
 
   row.append(word, count);
 
-  const [topSuggestion] = entry.suggestions || [];
-  if (topSuggestion) {
+  if ((entry.suggestions || []).length > 0) {
     const arrow = document.createElement('span');
     arrow.textContent = '→';
-    const suggestion = document.createElement('span');
-    suggestion.className = 'suggestion';
-    suggestion.textContent = topSuggestion;
-    row.append(arrow, suggestion);
+    row.append(arrow, correctionElement(entry));
   } else {
-    const none = document.createElement('span');
-    none.className = 'no-suggestion';
-    none.textContent = 'no suggestion';
-    row.append(none);
+    row.append(correctionElement(entry));
   }
 
   row.append(spacer);
@@ -89,13 +93,73 @@ function entryRow(entry, isCandidate = false) {
   return row;
 }
 
+/* ------------------------- correction editing ------------------------ */
+
+/**
+ * The green correct spelling for a row. Clicking it swaps in a small
+ * inline editor; saving makes the typed spelling the entry's official
+ * correction — suggestions[0], which the study page and CSV export use.
+ */
+function correctionElement(entry) {
+  const [topSuggestion] = entry.suggestions || [];
+  const span = document.createElement('span');
+  span.className = topSuggestion ? 'suggestion' : 'no-suggestion';
+  span.textContent = topSuggestion || 'no suggestion';
+  span.title = 'Click to edit the correct spelling';
+  span.addEventListener('click', () => span.replaceWith(correctionEditor(entry)));
+  return span;
+}
+
+function correctionEditor(entry) {
+  const wrap = document.createElement('span');
+  wrap.className = 'correction-editor';
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'correction-input';
+  input.value = (entry.suggestions || [])[0] || '';
+  input.placeholder = 'correct spelling';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+
+  const save = async () => {
+    const correction = input.value.trim().toLowerCase();
+    if (!correction || correction === entry.word) {
+      render();
+      return;
+    }
+    await setCorrection(entry.word, correction);
+  };
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') save();
+    if (event.key === 'Escape') render();
+  });
+
+  wrap.append(input, createButton('Save', save), createButton('Cancel', () => render()));
+  setTimeout(() => {
+    input.focus();
+    input.select();
+  }, 0);
+  return wrap;
+}
+
+/** Make `correction` the entry's official correction, keeping the rest as alternates. */
+async function setCorrection(word, correction) {
+  const { entries = {} } = await readStore(['entries']);
+  const entry = entries[word];
+  if (!entry) return;
+  entry.suggestions = [correction, ...(entry.suggestions || []).filter((s) => s !== correction)];
+  await writeStore({ entries });
+  render();
+}
+
 function renderStatus(stats) {
   elements.status.textContent = stats && stats.checked
     ? `Working — checked ${stats.checked} words so far, flagged ${stats.flagged}. `
       + `Last word checked: "${stats.lastWord}".`
       + (stats.lastFlagged ? ` Last flagged: "${stats.lastFlagged}".` : '')
-    : 'No words checked yet. Type in any text box on a web page (not the '
-      + 'address bar), finish a word with a space, then check back.';
+    : 'Nothing yet — e.g. type recieve twice in any text box '
+      + 'and it lands here.';
 }
 
 async function render() {
@@ -202,11 +266,25 @@ async function testWord() {
 elements.enabled.addEventListener('change', () => writeStore({ enabled: elements.enabled.checked }));
 elements.saveContext.addEventListener('change', () => writeStore({ saveContext: elements.saveContext.checked }));
 document.getElementById('open-study').addEventListener('click', () => chrome.runtime.openOptionsPage());
+document.getElementById('github-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  chrome.tabs.create({ url: 'https://github.com/stephenmoltz/spell-tracker' });
+});
 document.getElementById('export-csv').addEventListener('click', exportCsv);
 document.getElementById('clear-mastered').addEventListener('click', clearMastered);
 document.getElementById('test-button').addEventListener('click', testWord);
 elements.testWord.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') testWord();
 });
+
+elements.donateMessage.textContent = DONATE_MESSAGE;
+if (!DONATE_URL) {
+  elements.donateGo.disabled = true;
+  elements.donateNote.hidden = false;
+}
+document.getElementById('donate-button').addEventListener('click', () => {
+  elements.donatePanel.hidden = !elements.donatePanel.hidden;
+});
+elements.donateGo.addEventListener('click', () => chrome.tabs.create({ url: DONATE_URL }));
 
 render();

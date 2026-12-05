@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.5.0 — 2026-12-05
+- The correct spelling is editable: click the green word on a popup
+  candidate (or in the study page's word table) and it becomes an
+  inline editor — Enter/Save keeps the typed spelling as the word's
+  official correction, Esc/Cancel backs out. "No suggestion" rows are
+  clickable too, so a correction can be typed from scratch. The study
+  cards and CSV export use the edited spelling automatically.
+
+## v1.4.2 — 2026-11-29
+- The donation link is set (paypal.me/StephenMoltz); the Donate via
+  PayPal button is live.
+
+## v1.4.1 — 2026-11-29
+- The popup's main screen now carries the openness note ("completely
+  offline and open source. No tracking no anything. Enjoy!") with a
+  link to the GitHub repo.
+
+## v1.4.0 — 2026-11-29
+- Donate button at the bottom of the popup: opens a small panel with
+  the author's message and a "Donate via PayPal" button that opens
+  the author's paypal.me link in a new tab. The message and link are
+  the DONATE_MESSAGE / DONATE_URL constants at the top of popup.js.
+
+## v1.3.2 — 2026-11-29
+- The "Tracking on" checkbox is now an on/off switch.
+- The empty status text is a short example ("type recieve twice in
+  any text box and it lands here") instead of the long explanation.
+
 ## v1.3.1 — 2026-11-29
 - Popup dismissal is one button now: "Not a mistake", "Ignore", and
   the ✕ delete were merged into a single "Ignore" — the word is

@@ -46,15 +46,78 @@ function renderTable(entries) {
   }
   for (const entry of sorted) {
     const row = table.insertRow();
-    const values = [
-      entry.word,
-      (entry.suggestions || [])[0] || '—',
-      String(entry.count),
-      entry.mastered ? 'Mastered' : 'Learning',
-    ];
-    for (const value of values) row.insertCell().textContent = value;
+    row.insertCell().textContent = entry.word;
+    const correctCell = row.insertCell();
+    correctCell.append(correctionElement(entry));
+    row.insertCell().textContent = String(entry.count);
+    row.insertCell().textContent = entry.mastered ? 'Mastered' : 'Learning';
   }
   tableElement.replaceChildren(table);
+}
+
+/* ------------------------- correction editing ------------------------ */
+
+/**
+ * The correct spelling in the table. Clicking it swaps in a small
+ * inline editor (same behavior as the popup); saving makes the typed
+ * spelling suggestions[0], which the study cards quiz on.
+ */
+function correctionElement(entry) {
+  const span = document.createElement('span');
+  span.className = 'editable-correction';
+  span.textContent = (entry.suggestions || [])[0] || '—';
+  span.title = 'Click to edit the correct spelling';
+  span.addEventListener('click', () => span.replaceWith(correctionEditor(entry)));
+  return span;
+}
+
+function correctionEditor(entry) {
+  const wrap = document.createElement('span');
+  wrap.className = 'correction-editor';
+
+  const input = document.createElement('input');
+  input.value = (entry.suggestions || [])[0] || '';
+  input.placeholder = 'correct spelling';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+
+  const save = async () => {
+    const correction = input.value.trim().toLowerCase();
+    if (!correction || correction === entry.word) {
+      refresh();
+      return;
+    }
+    await setCorrection(entry.word, correction);
+  };
+  const saveButton = document.createElement('button');
+  saveButton.type = 'button';
+  saveButton.textContent = 'Save';
+  saveButton.addEventListener('click', save);
+  const cancelButton = document.createElement('button');
+  cancelButton.type = 'button';
+  cancelButton.textContent = 'Cancel';
+  cancelButton.addEventListener('click', () => refresh());
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') save();
+    if (event.key === 'Escape') refresh();
+  });
+
+  wrap.append(input, saveButton, cancelButton);
+  setTimeout(() => {
+    input.focus();
+    input.select();
+  }, 0);
+  return wrap;
+}
+
+/** Make `correction` the entry's official correction, keeping the rest as alternates. */
+async function setCorrection(word, correction) {
+  const entries = await readEntries();
+  const entry = entries[word];
+  if (!entry) return;
+  entry.suggestions = [correction, ...(entry.suggestions || []).filter((s) => s !== correction)];
+  await writeEntries(entries);
+  refresh();
 }
 
 /* ---------------------------- study session -------------------------- */

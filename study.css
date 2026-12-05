@@ -69,3 +69,29 @@ td {
   padding: 6px;
   text-align: left;
 }
+
+.editable-correction {
+  color: #166534;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.correction-editor {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.correction-editor input {
+  font-size: 14px;
+  width: 140px;
+  padding: 4px;
+  text-align: left;
+}
+
+.correction-editor button {
+  padding: 4px 8px;
+  font-size: 12px;
+}

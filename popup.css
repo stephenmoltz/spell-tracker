@@ -24,6 +24,55 @@ label {
   align-items: center;
 }
 
+/* On/off switch (the Tracking toggle). The checkbox stays in the
+   markup for state; the slider span is the visible switch. */
+.switch {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  flex: none;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  background: #ccc;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.switch-slider::before {
+  content: '';
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  left: 2px;
+  top: 2px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.15s;
+}
+
+.switch input:checked + .switch-slider {
+  background: #d97706;
+}
+
+.switch input:checked + .switch-slider::before {
+  transform: translateX(15px);
+}
+
+.switch input:focus-visible + .switch-slider {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
 button {
   font-size: 11px;
   padding: 3px 7px;
@@ -88,11 +137,29 @@ button:hover {
 
 .entry .suggestion {
   color: #166534;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.correction-editor {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.correction-input {
+  font-size: 12px;
+  width: 110px;
+  padding: 2px 5px;
 }
 
 .entry .no-suggestion {
   color: #999;
   font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
 
 .entry .count {
@@ -120,4 +187,40 @@ summary {
   cursor: pointer;
   font-size: 13px;
   color: #444;
+}
+
+/* Donate footer: a quiet button that opens a small panel with the
+   author's message and the PayPal.me link. */
+.donate-footer {
+  margin-top: 12px;
+  border-top: 1px solid #eee;
+  padding-top: 8px;
+}
+
+.donate-panel {
+  margin-top: 8px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.donate-message {
+  font-size: 12px;
+  margin: 0 0 8px;
+}
+
+.donate-note {
+  font-size: 11px;
+  color: #666;
+  margin: 6px 0 0;
+}
+
+.openness {
+  font-size: 12px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 8px;
+  margin: 0 0 10px;
 }
